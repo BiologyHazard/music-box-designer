@@ -413,7 +413,9 @@ class Draft:
         remove_blank: bool = True,
         skip_near_notes: bool = True,
         bpm: float | None = None,
+        scale: float = 1,
     ) -> Self:
+        """Scale the draft before filtering marks by their physical spacing."""
         try:
             file_path = Path(file_path)
         except TypeError:
@@ -424,45 +426,50 @@ class Draft:
         logger.info(f"Loading from {file_path.as_posix()!r}...")
         match file_path.suffix:
             case ".emid":
-                return cls.load_from_emid(
+                draft = cls.load_from_emid(
                     EmidFile.load_from_file(file_path),
                     preset=preset,
                     transposition=transposition,
                     remove_blank=remove_blank,
-                    skip_near_notes=skip_near_notes,
+                    skip_near_notes=False,
                     bpm=bpm,
                 )
             case ".fmp":
-                return cls.load_from_fmp(
+                draft = cls.load_from_fmp(
                     FmpFile.open(file_path),
                     preset=preset,
                     transposition=transposition,
                     remove_blank=remove_blank,
-                    skip_near_notes=skip_near_notes,
+                    skip_near_notes=False,
                     bpm=bpm,
                 )
             case ".mid":
-                return cls.load_from_midi(
+                draft = cls.load_from_midi(
                     MidiFile(file_path),
                     preset=preset,
                     transposition=transposition,
                     remove_blank=remove_blank,
-                    skip_near_notes=skip_near_notes,
+                    skip_near_notes=False,
                     bpm=bpm,
                 )
             case ".mcode":  # 先偷个懒
-                return cls.load_from_midi(
+                draft = cls.load_from_midi(
                     MCodeFile.open(file_path).export_midi(),
                     preset=preset,
                     transposition=transposition,
                     remove_blank=remove_blank,
-                    skip_near_notes=skip_near_notes,
+                    skip_near_notes=False,
                     bpm=bpm,
                 )
             case other:
                 raise ValueError(
                     f"The file extension must be '.emid', '.fmp', '.mid' or '.mcode', but got {other!r}."
                 )
+
+        draft.apply_scale(scale)
+        if skip_near_notes:
+            draft.remove_near_notes()
+        return draft
 
     @classmethod
     def load_from_emid(

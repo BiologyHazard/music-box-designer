@@ -193,6 +193,7 @@ def generate_draft(
                 remove_blank=remove_blank,
                 skip_near_notes=skip_near_notes,
                 bpm=bpm,
+                scale=scale,
             )
             .export_pics(
                 settings=settings,
@@ -200,7 +201,6 @@ def generate_draft(
                 subtitle=subtitle,
                 music_info=music_info,
                 tempo_text=tempo_text,
-                scale=scale,
             )
             .save(destination, format="PDF" if pdf else None, overwrite=overwrite)
         )
@@ -279,9 +279,10 @@ def get_note_count_and_length(
         remove_blank=remove_blank,
         skip_near_notes=skip_near_notes,
         bpm=bpm,
+        scale=scale,
     )
     if draft.notes:
-        length: float = draft.notes[-1].time * draft.preset.length_mm_per_beat * scale
+        length: float = draft.notes[-1].time * draft.preset.length_mm_per_beat
     else:
         length = 0
 
