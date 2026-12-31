@@ -240,7 +240,8 @@ python main.py --help
     # or just create a DraftSettings instance with default or custom values
     # settings = DraftSettings(show_subtitle=False, show_bar_count=False)
 
-    Draft.load_from_file('examples/example.mid').export_pics(
+    # 按最终间距过滤过近的音符时，在加载阶段设置 scale，导出时无需再次缩放。
+    Draft.load_from_file('examples/example.mid', scale=1).export_pics(
         settings=settings,
         title='Your title',
         subtitle='''Your subtitle''',
